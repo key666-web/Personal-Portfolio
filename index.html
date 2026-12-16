@@ -351,7 +351,7 @@ function syncCase(){
 syncCase();window.addEventListener("hashchange",syncCase);
 const make=(tag,className,text)=>{const el=document.createElement(tag);if(className)el.className=className;if(text)el.textContent=text;return el;};
 function spotlight(targets,chosen){
- targets.forEach((el,i)=>{el.classList.add("exhibit-target");el.classList.toggle("is-spotlit",i===chosen);});
+ targets.forEach((el,i)=>{if(!el)return;el.classList.add("exhibit-target");el.classList.toggle("is-spotlit",i===chosen);});
 }
 function revealIfNeeded(el){
  if(!el)return;
@@ -376,9 +376,10 @@ function bubbleExplorer(panel,config){
   b.type="button";b.style.setProperty("--i",i);b.setAttribute("aria-pressed","false");
   b.append(make("strong","",item.number),make("span","",item.label));
   b.addEventListener("click",()=>{
+   if(item.href){location.hash=item.href;return;}
    selected=selected===i?-1:i;
    buttons.forEach((btn,j)=>btn.setAttribute("aria-pressed",String(selected===j)));
-   spotlight(config.items.map(it=>it.target),selected);
+   spotlight(config.items.map(it=>it.target||null),selected);
    if(config.onSelect)config.onSelect(selected);
    if(selected!==-1)revealIfNeeded(config.items[selected].target);
   });
@@ -388,15 +389,15 @@ function bubbleExplorer(panel,config){
   const opened=central.getAttribute("aria-expanded")!=="true";
   central.setAttribute("aria-expanded",String(opened));children.hidden=!opened;shell.classList.toggle("is-open",opened);
   central.querySelector("small").textContent=opened?"收起 −":"点击探索 +";
-  hint.textContent=opened?"点击气泡，聚焦对应分析；再次点击取消聚焦。":config.hint;
-  if(!opened){selected=-1;buttons.forEach(b=>b.setAttribute("aria-pressed","false"));spotlight(config.items.map(it=>it.target),-1);}
+  hint.textContent=opened?(panel.id==="market"?"点击气泡查看证据，或进入消费者洞察。":"点击气泡，聚焦对应分析；再次点击取消聚焦。"):config.hint;
+  if(!opened){selected=-1;buttons.forEach(b=>b.setAttribute("aria-pressed","false"));spotlight(config.items.map(it=>it.target||null),-1);}
  });
 }
 const method=document.getElementById("approach");
 const details=Array.from(method.querySelectorAll(".approach-detail"));
 bubbleExplorer(method,{number:"06",title:"营销思维",hint:"从一个核心框架出发，点击展开六个营销步骤。",items:details.map((el,i)=>({number:String(i+1).padStart(2,"0"),label:el.querySelector("summary span").textContent.replace(/^\d+\s+/,""),target:el})),onSelect:i=>{if(i>=0)details[i].open=true;}});
 const market=document.getElementById("market"),marketCharts=Array.from(market.querySelectorAll(".chart")),marketRating=market.querySelector(".stat");
-bubbleExplorer(market,{number:"≈0.5%",title:"市场份额",hint:"点击核心气泡，拆解品牌可见度与购买体验的证据。",items:[{number:"7",label:"搜索关注指数",target:marketCharts[0]},{number:"42.4K",label:"网站月访问量",target:marketCharts[1]},{number:"1.4–1.7",label:"用户评分",target:marketRating}]});
+bubbleExplorer(market,{number:"≈0.5%",title:"市场份额",hint:"点击核心气泡，探索市场问题的证据，并进入消费者洞察。",items:[{number:"7",label:"搜索关注指数",target:marketCharts[0]},{number:"42.4K",label:"网站月访问量",target:marketCharts[1]},{number:"1.4–1.7",label:"用户评分",target:marketRating},{number:"↗",label:"消费者洞察",href:"association"}]});
 function pills(container,targets,labels,options){
  if(targets.length<2)return;
  const nav=make("div","focus-pills");nav.setAttribute("role","group");nav.setAttribute("aria-label",options?.label||"聚焦分析");
